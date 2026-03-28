@@ -115,7 +115,8 @@ class SnakeGame < Gosu::Window
 
   def draw_snake
     @snake.segments.each_with_index do |(x, y), index|
-      color = index == 0 ? Snake::HEAD_COLOR : Snake::SNAKE_COLOR
+      head_color = boosting? ? Snake::HEAD_BOOST_COLOR : Snake::HEAD_COLOR
+      color = index == 0 ? head_color : Snake::SNAKE_COLOR
       @board.draw_cell(x, y, color)
     end
   end
