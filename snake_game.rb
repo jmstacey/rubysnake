@@ -18,7 +18,10 @@ class SnakeGame < Gosu::Window
     @food = Food.new(Board::GRID_SIZE)
     @food.respawn(@snake.segments)
     @score = Score.new
+    @font = Gosu::Font.new(FONT_SIZE, name: FONT_PATH)
+    @large_font = Gosu::Font.new(FONT_SIZE * 2, name: FONT_PATH)
     @last_move_time = Gosu.milliseconds
+    @last_frame_time = Gosu.milliseconds
     @game_over = false
   end
 
@@ -26,9 +29,13 @@ class SnakeGame < Gosu::Window
     return if @game_over
 
     current_time = Gosu.milliseconds
+    delta_ms = current_time - @last_frame_time
+    @last_frame_time = current_time
+
+    @food.update(delta_ms)
 
     if current_time - @last_move_time >= UPDATE_INTERVAL
-      @last_move_time = current_time
+      @last_move_time += UPDATE_INTERVAL
       move_snake
     end
   end
@@ -93,17 +100,21 @@ class SnakeGame < Gosu::Window
   end
 
   def draw_food
-    @board.draw_cell(@food.x, @food.y, Food::FOOD_COLOR)
+    # Pulse the food color between base and glow color
+    t = Math.sin(@food.pulse_time * 0.005).abs
+    r = ((Food::FOOD_COLOR >> 16) & 0xFF) + ((Food::GLOW_COLOR >> 16) & 0xFF - (Food::FOOD_COLOR >> 16) & 0xFF) * t
+    g = ((Food::FOOD_COLOR >> 8) & 0xFF) + ((Food::GLOW_COLOR >> 8) & 0xFF - (Food::FOOD_COLOR >> 8) & 0xFF) * t
+    b = (Food::FOOD_COLOR & 0xFF) + (Food::GLOW_COLOR & 0xFF - Food::FOOD_COLOR & 0xFF) * t
+    pulsed_color = (0xFF << 24) | (r.round << 16) | (g.round << 8) | b.round
+    @board.draw_cell(@food.x, @food.y, pulsed_color)
   end
 
   def draw_score
-    font = Gosu::Font.new(FONT_SIZE, name: FONT_PATH)
-    font.draw_text("Score: #{@score.value}", 10, 10, 0, 1, 1, TEXT_COLOR)
-    font.draw_text("High: #{@score.high_score}", width - 80, 10, 0, 1, 1, TEXT_COLOR)
+    @font.draw_text("Score: #{@score.value}", 10, 10, 0, 1, 1, TEXT_COLOR)
+    @font.draw_text("High: #{@score.high_score}", width - 80, 10, 0, 1, 1, TEXT_COLOR)
   end
 
   def draw_game_over
-    font = Gosu::Font.new(FONT_SIZE * 2, name: FONT_PATH)
     center_x = width / 2
     center_y = height / 2
 
@@ -112,16 +123,15 @@ class SnakeGame < Gosu::Window
 
     # Draw "Game Over" text
     game_over_text = "Game Over"
-    font.draw_text(game_over_text, center_x - font.text_width(game_over_text) / 2, center_y - FONT_SIZE * 3, 0, 1, 1, TEXT_COLOR)
+    @large_font.draw_text(game_over_text, center_x - @large_font.text_width(game_over_text) / 2, center_y - FONT_SIZE * 3, 0, 1, 1, TEXT_COLOR)
 
     # Draw final score
     final_score_text = "Final Score: #{@score.value}"
-    small_font = Gosu::Font.new(FONT_SIZE, name: FONT_PATH)
-    small_font.draw_text(final_score_text, center_x - small_font.text_width(final_score_text) / 2, center_y, 0, 1, 1, TEXT_COLOR)
+    @font.draw_text(final_score_text, center_x - @font.text_width(final_score_text) / 2, center_y, 0, 1, 1, TEXT_COLOR)
 
     # Draw "Press R to restart" prompt
     restart_text = "Press R to restart"
-    small_font.draw_text(restart_text, center_x - small_font.text_width(restart_text) / 2, center_y + FONT_SIZE * 2, 0, 1, 1, TEXT_COLOR)
+    @font.draw_text(restart_text, center_x - @font.text_width(restart_text) / 2, center_y + FONT_SIZE * 2, 0, 1, 1, TEXT_COLOR)
   end
 
   def restart_game
@@ -130,5 +140,6 @@ class SnakeGame < Gosu::Window
     @score.reset
     @game_over = false
     @last_move_time = Gosu.milliseconds
+    @last_frame_time = Gosu.milliseconds
   end
 end
