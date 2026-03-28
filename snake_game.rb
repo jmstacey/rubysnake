@@ -34,8 +34,9 @@ class SnakeGame < Gosu::Window
 
     @food.update(delta_ms)
 
-    if current_time - @last_move_time >= UPDATE_INTERVAL
-      @last_move_time += UPDATE_INTERVAL
+    current_interval = current_update_interval
+    if current_time - @last_move_time >= current_interval
+      @last_move_time += current_interval
       move_snake
     end
   end
@@ -68,6 +69,12 @@ class SnakeGame < Gosu::Window
   end
 
   private
+
+  # Speed progression: reduce interval by 5ms per food eaten, minimum 30ms
+  def current_update_interval
+    foods_eaten = @score.value / Score::POINTS_PER_FOOD
+    [UPDATE_INTERVAL - (foods_eaten * 5), 30].max
+  end
 
   def move_snake
     @snake.move
