@@ -5,7 +5,7 @@ require_relative 'food'
 require_relative 'score'
 
 class SnakeGame < Gosu::Window
-  UPDATE_INTERVAL = 100 # ms between snake moves
+  UPDATE_INTERVAL = 200 # ms between snake moves at start (half speed for beginners)
   FONT_SIZE = 20
   TEXT_COLOR = 0xFFFFFFFF
   FONT_PATH = Gosu.default_font_name
