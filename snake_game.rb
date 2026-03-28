@@ -5,7 +5,7 @@ require_relative 'food'
 require_relative 'score'
 
 class SnakeGame < Gosu::Window
-  UPDATE_INTERVAL = 100 # ms between snake moves
+  BASE_UPDATE_INTERVAL = 100 # ms between snake moves at start
   FONT_SIZE = 20
   TEXT_COLOR = 0xFFFFFFFF
   FONT_PATH = Gosu.default_font_name
@@ -34,8 +34,9 @@ class SnakeGame < Gosu::Window
 
     @food.update(delta_ms)
 
-    if current_time - @last_move_time >= UPDATE_INTERVAL
-      @last_move_time += UPDATE_INTERVAL
+    update_interval = update_interval_for_score
+    if current_time - @last_move_time >= update_interval
+      @last_move_time += update_interval
       move_snake
     end
   end
@@ -132,6 +133,12 @@ class SnakeGame < Gosu::Window
     # Draw "Press R to restart" prompt
     restart_text = "Press R to restart"
     @font.draw_text(restart_text, center_x - @font.text_width(restart_text) / 2, center_y + FONT_SIZE * 2, 0, 1, 1, TEXT_COLOR)
+  end
+
+  def update_interval_for_score
+    # Speed up by 5ms per food eaten, down to a minimum of 30ms
+    foods_eaten = @score.value / Score::POINTS_PER_FOOD
+    [BASE_UPDATE_INTERVAL - (foods_eaten * 5), 30].max
   end
 
   def restart_game
