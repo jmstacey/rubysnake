@@ -9,17 +9,6 @@ RSpec.describe Snake do
       expect(described_class::HEAD_COLOR).to be_a(Integer)
     end
 
-    it 'has HEAD_BOOST_COLOR defined' do
-      expect(described_class::HEAD_BOOST_COLOR).to be_a(Integer)
-    end
-
-    it 'HEAD_BOOST_COLOR is brighter than HEAD_COLOR' do
-      # Both colors are in ARGB format (0xAARRGGBB)
-      head_green = (described_class::HEAD_COLOR >> 8) & 0xFF
-      boost_green = (described_class::HEAD_BOOST_COLOR >> 8) & 0xFF
-      expect(boost_green).to be > head_green
-    end
-
     it 'has SNAKE_COLOR defined' do
       expect(described_class::SNAKE_COLOR).to be_a(Integer)
     end

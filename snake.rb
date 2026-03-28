@@ -1,7 +1,6 @@
 class Snake
   SNAKE_COLOR = 0xFF00ff41
   HEAD_COLOR = 0xFF32CD32
-  HEAD_BOOST_COLOR = 0xFF00FF66 # Brighter green when boosting
 
   DIRECTIONS = {
     up: [0, -1],
