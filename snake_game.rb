@@ -5,7 +5,7 @@ require_relative 'food'
 require_relative 'score'
 
 class SnakeGame < Gosu::Window
-  BASE_UPDATE_INTERVAL = 100 # ms between snake moves at start
+  BASE_UPDATE_INTERVAL = 200 # ms between snake moves at start (half speed for beginners)
   FONT_SIZE = 20
   TEXT_COLOR = 0xFFFFFFFF
   FONT_PATH = Gosu.default_font_name
@@ -34,9 +34,9 @@ class SnakeGame < Gosu::Window
 
     @food.update(delta_ms)
 
-    update_interval = update_interval_for_score
-    if current_time - @last_move_time >= update_interval
-      @last_move_time += update_interval
+    current_interval = current_update_interval
+    if current_time - @last_move_time >= current_interval
+      @last_move_time += current_interval
       move_snake
     end
   end
@@ -69,6 +69,12 @@ class SnakeGame < Gosu::Window
   end
 
   private
+
+  # Speed progression: reduce interval by 5ms per food eaten, minimum 30ms
+  def current_update_interval
+    foods_eaten = @score.value / Score::POINTS_PER_FOOD
+    [UPDATE_INTERVAL - (foods_eaten * 5), 30].max
+  end
 
   def move_snake
     @snake.move
