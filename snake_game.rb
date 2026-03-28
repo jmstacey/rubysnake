@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'gosu'
 require_relative 'board'
 require_relative 'snake'
@@ -9,10 +11,11 @@ class SnakeGame < Gosu::Window
   FONT_SIZE = 20
   TEXT_COLOR = 0xFFFFFFFF
   FONT_PATH = Gosu.default_font_name
+  WINDOW_MIN_SIZE = 400 # Minimum window dimension in pixels
 
   def initialize
-    super(Board::GRID_SIZE * Board::CELL_SIZE, Board::GRID_SIZE * Board::CELL_SIZE, false)
-    self.caption = "Snake Game"
+    super(WINDOW_MIN_SIZE, WINDOW_MIN_SIZE, resizable: true)
+    self.caption = 'Snake Game'
     @board = Board.new(self)
     @snake = Snake.new(Board::GRID_SIZE)
     @food = Food.new(Board::GRID_SIZE)
@@ -35,10 +38,10 @@ class SnakeGame < Gosu::Window
     @food.update(delta_ms)
 
     update_interval = update_interval_for_score
-    if current_time - @last_move_time >= update_interval
-      @last_move_time += update_interval
-      move_snake
-    end
+    return unless current_time - @last_move_time >= update_interval
+
+    @last_move_time += update_interval
+    move_snake
   end
 
   def draw
@@ -50,7 +53,7 @@ class SnakeGame < Gosu::Window
   end
 
   def button_down(button_id)
-    if button_id == Gosu::KbEscape || button_id == Gosu::KbQ
+    if [Gosu::KbEscape, Gosu::KbQ].include?(button_id)
       close
     elsif button_id == Gosu::KbR && @game_over
       restart_game
@@ -87,10 +90,10 @@ class SnakeGame < Gosu::Window
     end
 
     # Check for self collision
-    if @snake.self_collision?
-      @game_over = true
-      return
-    end
+    return unless @snake.self_collision?
+
+    @game_over = true
+    nil
   end
 
   def draw_snake
@@ -123,16 +126,18 @@ class SnakeGame < Gosu::Window
     draw_rect(0, 0, width, height, 0xAA000000)
 
     # Draw "Game Over" text
-    game_over_text = "Game Over"
-    @large_font.draw_text(game_over_text, center_x - @large_font.text_width(game_over_text) / 2, center_y - FONT_SIZE * 3, 0, 1, 1, TEXT_COLOR)
+    game_over_text = 'Game Over'
+    @large_font.draw_text(game_over_text, center_x - @large_font.text_width(game_over_text) / 2,
+                          center_y - FONT_SIZE * 3, 0, 1, 1, TEXT_COLOR)
 
     # Draw final score
     final_score_text = "Final Score: #{@score.value}"
     @font.draw_text(final_score_text, center_x - @font.text_width(final_score_text) / 2, center_y, 0, 1, 1, TEXT_COLOR)
 
     # Draw "Press R to restart" prompt
-    restart_text = "Press R to restart"
-    @font.draw_text(restart_text, center_x - @font.text_width(restart_text) / 2, center_y + FONT_SIZE * 2, 0, 1, 1, TEXT_COLOR)
+    restart_text = 'Press R to restart'
+    @font.draw_text(restart_text, center_x - @font.text_width(restart_text) / 2, center_y + FONT_SIZE * 2, 0, 1, 1,
+                    TEXT_COLOR)
   end
 
   def update_interval_for_score

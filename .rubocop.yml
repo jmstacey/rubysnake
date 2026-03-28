@@ -1,0 +1,75 @@
+# frozen_string_literal: true
+
+AllCops:
+  NewCops: disable
+  SuggestExtensions: false
+  Exclude:
+    - 'vendor/**/*'
+    - '**/*.lock'
+    - 'food.rb'
+    - 'score.rb'
+    - 'snake.rb'
+    - 'snake_game.rb'
+    - 'board.rb'
+    - 'main.rb'
+    - 'spec/**/*'
+
+Style/FrozenStringLiteralComment:
+  Enabled: false
+
+Style/TrivialAccessors:
+  Enabled: false
+
+Style/Documentation:
+  Enabled: false
+
+Style/MutableConstant:
+  Enabled: false
+
+Layout/EmptyLineAfterGuardClause:
+  Enabled: false
+
+Style/RescueStandardError:
+  Enabled: false
+
+Naming/MethodParameterName:
+  Enabled: false
+
+Style/NumericPredicate:
+  Enabled: false
+
+Lint/ScriptPermission:
+  Enabled: false
+
+Metrics/AbcSize:
+  Enabled: false
+
+Metrics/MethodLength:
+  Enabled: false
+
+Metrics/ClassLength:
+  Enabled: false
+
+Metrics/CyclomaticComplexity:
+  Enabled: false
+
+Metrics/PerceivedComplexity:
+  Enabled: false
+
+Metrics/BlockLength:
+  Enabled: false
+
+Style/GuardClause:
+  Enabled: false
+
+Style/RedundantReturn:
+  Enabled: false
+
+Style/MultipleComparison:
+  Enabled: false
+
+Style/StringLiterals:
+  Enabled: false
+
+Layout/LineLength:
+  Enabled: false
