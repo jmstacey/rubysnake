@@ -4,7 +4,8 @@ require 'gosu'
 
 # Renders the game board with grid and manages cell size calculations
 class Board
-  GRID_SIZE = 20
+  MIN_GRID_SIZE = 20
+  DESIRED_CELL_SIZE = 20 # Snake cells should always be this many pixels
   BOARD_COLOR = 0xFF16213e
   GRID_COLOR = 0xFF0f3460
 
@@ -12,18 +13,22 @@ class Board
     @window = window
   end
 
+  def grid_size
+    # Calculate grid size based on window dimensions, keeping cell size fixed
+    # Snake cells stay DESIRED_CELL_SIZE pixels regardless of window size
+    [@window.width, @window.height].min / DESIRED_CELL_SIZE
+  end
+
   def cell_size
-    # Calculate cell size to fit the grid in the window while maintaining square cells
-    # Use the smaller dimension to ensure the grid fits
-    [@window.width, @window.height].min / GRID_SIZE
+    DESIRED_CELL_SIZE
   end
 
   def grid_pixel_width
-    GRID_SIZE * cell_size
+    grid_size * cell_size
   end
 
   def grid_pixel_height
-    GRID_SIZE * cell_size
+    grid_size * cell_size
   end
 
   def offset_x
@@ -69,7 +74,7 @@ class Board
 
   def draw_grid
     # Draw vertical grid lines
-    (GRID_SIZE + 1).times do |i|
+    (grid_size + 1).times do |i|
       x = offset_x + i * cell_size
       @window.draw_line(
         x, offset_y, GRID_COLOR,
@@ -78,7 +83,7 @@ class Board
     end
 
     # Draw horizontal grid lines
-    (GRID_SIZE + 1).times do |i|
+    (grid_size + 1).times do |i|
       y = offset_y + i * cell_size
       @window.draw_line(
         offset_x, y, GRID_COLOR,

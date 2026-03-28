@@ -17,9 +17,9 @@ class SnakeGame < Gosu::Window
     super(WINDOW_MIN_SIZE, WINDOW_MIN_SIZE, resizable: true)
     self.caption = 'Snake Game'
     @board = Board.new(self)
-    @snake = Snake.new(Board::GRID_SIZE)
-    @food = Food.new(Board::GRID_SIZE)
-    @food.respawn(@snake.segments)
+    @snake = Snake.new(@board.grid_size)
+    @food = Food.new(@board.grid_size)
+    @food.respawn(@snake.segments, @board.grid_size)
     @score = Score.new
     @font = Gosu::Font.new(FONT_SIZE, name: FONT_PATH)
     @large_font = Gosu::Font.new(FONT_SIZE * 2, name: FONT_PATH)
@@ -86,11 +86,11 @@ class SnakeGame < Gosu::Window
     if @snake.head == @food.position
       @snake.grow
       @score.add_points
-      @food.respawn(@snake.segments)
+      @food.respawn(@snake.segments, @board.grid_size)
     end
 
     # Check for wall collision
-    if @snake.wall_collision?
+    if @snake.wall_collision?(@board.grid_size)
       @game_over = true
       return
     end
@@ -154,7 +154,7 @@ class SnakeGame < Gosu::Window
 
   def restart_game
     @snake.reset
-    @food.respawn(@snake.segments)
+    @food.respawn(@snake.segments, @board.grid_size)
     @score.reset
     @game_over = false
     @last_move_time = Gosu.milliseconds

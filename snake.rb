@@ -69,9 +69,9 @@ class Snake
     @segments.any? { |sx, sy| sx == x && sy == y }
   end
 
-  def wall_collision?
+  def wall_collision?(grid_size)
     head_x, head_y = head
-    head_x < 0 || head_x >= @grid_size || head_y < 0 || head_y >= @grid_size
+    head_x < 0 || head_x >= grid_size || head_y < 0 || head_y >= grid_size
   end
 
   def self_collision?

@@ -24,10 +24,10 @@ class Food
     @pulse_time
   end
 
-  def respawn(occupied_cells)
+  def respawn(occupied_cells, grid_size)
     available_cells = []
-    @grid_size.times do |x|
-      @grid_size.times do |y|
+    grid_size.times do |x|
+      grid_size.times do |y|
         available_cells << [x, y] unless occupied_cells.include?([x, y])
       end
     end
