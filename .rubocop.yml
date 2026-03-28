@@ -1,14 +1,14 @@
+# frozen_string_literal: true
+
 AllCops:
   NewCops: enable
   SuggestExtensions: false
   Exclude:
     - vendor/**/*
-    - Gemfile
+    - '**/*.lock'
+    - 'spec/**/*'
 
 Style/Documentation:
-  Enabled: false
-
-Metrics:
   Enabled: false
 
 Style/FrozenStringLiteralComment:
@@ -47,8 +47,11 @@ Style/NumericPredicate:
 Style/GuardClause:
   Enabled: false
 
+Style/RedundantReturn:
+  Enabled: false
+
 Style/MultipleComparison:
   Enabled: false
 
-Style/RedundantReturn:
+Metrics:
   Enabled: false
