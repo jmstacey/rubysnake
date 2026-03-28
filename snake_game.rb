@@ -8,6 +8,7 @@ require_relative 'score'
 
 class SnakeGame < Gosu::Window
   BASE_UPDATE_INTERVAL = 200 # ms between snake moves at start (half speed for beginners)
+  BOOST_MIN_INTERVAL = 20 # Minimum interval when boosting (prevents unplayable speeds)
   FONT_SIZE = 20
   TEXT_COLOR = 0xFFFFFFFF
   FONT_PATH = Gosu.default_font_name
@@ -44,6 +45,12 @@ class SnakeGame < Gosu::Window
     move_snake
   end
 
+  # Check if any direction key is currently held down
+  def boosting?
+    button_down?(Gosu::KbUp) || button_down?(Gosu::KbDown) ||
+      button_down?(Gosu::KbLeft) || button_down?(Gosu::KbRight)
+  end
+
   def draw
     @board.draw
     draw_snake
@@ -74,9 +81,13 @@ class SnakeGame < Gosu::Window
   private
 
   # Speed progression: reduce interval by 5ms per food eaten, minimum 30ms
+  # When a direction key is held, apply 50% speed boost (half the interval)
   def current_update_interval
     foods_eaten = @score.value / Score::POINTS_PER_FOOD
-    [BASE_UPDATE_INTERVAL - (foods_eaten * 5), 30].max
+    base_interval = [BASE_UPDATE_INTERVAL - (foods_eaten * 5), 30].max
+    return base_interval unless boosting?
+
+    [base_interval / 2, BOOST_MIN_INTERVAL].max
   end
 
   def move_snake
