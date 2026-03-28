@@ -7,7 +7,7 @@ class SnakeGame < Gosu::Window
   end
 
   def draw
-    # Background will be filled with dark green
+    # Background filled with dark green (#1a1a2e)
     draw_quad(
       0, 0, 0xFF1A1A2E,
       400, 0, 0xFF1A1A2E,
