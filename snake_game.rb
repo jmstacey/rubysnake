@@ -8,6 +8,8 @@ require_relative 'score'
 
 class SnakeGame < Gosu::Window
   BASE_UPDATE_INTERVAL = 200 # ms between snake moves at start (half speed for beginners)
+  BOOST_MIN_INTERVAL = 20 # Minimum interval when boosting (prevents unplayable speeds)
+  BOOST_ACTIVATION_DELAY = 200 # ms before boost activates after holding direction
   FONT_SIZE = 20
   TEXT_COLOR = 0xFFFFFFFF
   FONT_PATH = Gosu.default_font_name
@@ -26,10 +28,16 @@ class SnakeGame < Gosu::Window
     @last_move_time = Gosu.milliseconds
     @last_frame_time = Gosu.milliseconds
     @game_over = false
+    @direction_held_at = nil
   end
 
   def update
     return if @game_over
+
+    # Track if any direction key is currently held
+    direction_held = button_down?(Gosu::KbUp) || button_down?(Gosu::KbDown) ||
+                     button_down?(Gosu::KbLeft) || button_down?(Gosu::KbRight)
+    @direction_held_at = nil unless direction_held
 
     current_time = Gosu.milliseconds
     delta_ms = current_time - @last_frame_time
@@ -42,6 +50,14 @@ class SnakeGame < Gosu::Window
 
     @last_move_time += current_interval
     move_snake
+  end
+
+  # Check if any direction key is currently held down with a delay
+  def boosting?
+    return false unless @direction_held_at
+
+    # Require key to be held for at least 200ms before boost activates
+    Gosu.milliseconds - @direction_held_at >= BOOST_ACTIVATION_DELAY
   end
 
   def draw
@@ -61,12 +77,16 @@ class SnakeGame < Gosu::Window
       case button_id
       when Gosu::KbUp
         @snake.direction = :up
+        @direction_held_at ||= Gosu.milliseconds
       when Gosu::KbDown
         @snake.direction = :down
+        @direction_held_at ||= Gosu.milliseconds
       when Gosu::KbLeft
         @snake.direction = :left
+        @direction_held_at ||= Gosu.milliseconds
       when Gosu::KbRight
         @snake.direction = :right
+        @direction_held_at ||= Gosu.milliseconds
       end
     end
   end
@@ -74,9 +94,13 @@ class SnakeGame < Gosu::Window
   private
 
   # Speed progression: reduce interval by 5ms per food eaten, minimum 30ms
+  # When a direction key is held, apply 50% speed boost (half the interval)
   def current_update_interval
     foods_eaten = @score.value / Score::POINTS_PER_FOOD
-    [BASE_UPDATE_INTERVAL - (foods_eaten * 5), 30].max
+    base_interval = [BASE_UPDATE_INTERVAL - (foods_eaten * 5), 30].max
+    return base_interval unless boosting?
+
+    [base_interval / 2, BOOST_MIN_INTERVAL].max
   end
 
   def move_snake
