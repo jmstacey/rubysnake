@@ -1,3 +1,21 @@
+# Ruby / Bundler
+/vendor/bundle
+/.bundle
+/config/*.local.yml
+
+# Ruby
+*.gem
+*.rbc
+.bundle/
+
+# Coverage
+/coverage/
+/spec/coverage/
+
+# RSpec
+.rspec_status
+.DS_Store
+
 # Taskplane runtime artifacts (machine-specific, do not commit)
 .pi/batch-state.json
 .pi/batch-history.json
