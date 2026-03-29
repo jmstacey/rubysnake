@@ -6,7 +6,7 @@ A classic Snake game built with Ruby and the [Gosu](https://github.com/gosu/gosu
 
 ## What & Why
 
-This game started as an experiment with [pi coding agent](https://github.com/mariozechner/pi-coding-agent) and [Ralph](https://github.com/manojlds/ralphi)—autonomous AI coding loop tools that can read files, execute commands, and implement features from a Product Requirements Document (PRD). I wanted to see how well an AI agent could build a complete, working game from scratch with minimal guidance. Rubysnake is the result.
+This game started as an experiment with [pi coding agent](https://pi.dev/) and [Ralphi](https://github.com/manojlds/ralphi)—autonomous AI coding loop tools using the ralph pattern that can read files, execute commands, and implement features from a Product Requirements Document (PRD). I wanted to see how well an AI agent could build a complete, working game from scratch with minimal guidance. Rubysnake is the result.
 
 ## Requirements
 
